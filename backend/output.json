@@ -1,0 +1,33 @@
+{
+  "id": "chatcmpl-53910029-f6df-49df-8653-5c90cad8482f",
+  "object": "chat.completion",
+  "created": 1774723437,
+  "model": "llama-3.3-70b-versatile",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "```\n{\n  \"authority\": \"District Consumer Disputes Redressal Forum (DCDRF) Mumbai Suburban\",\n  \"law\": \"The Consumer Protection Act, 2019\",\n  \"urgency\": \"Medium\",\n  \"timeline\": \"30-60 days\",\n  \"rights\": [\n    \"Right to replacement or refund\",\n    \"Right to compensation for damages\",\n    \"Right to file a complaint within 2 years from the date of purchase\"\n  ],\n  \"contact\": {\n    \"designation\": \"President, DCDRF Mumbai Suburban\",\n    \"department\": \"Consumer Affairs Department\",\n    \"email_or_link\": \"https://consumerhelpline.gov.in/\"\n  },\n  \"letter\": \"A highly detailed, formal complaint letter with AT LEAST 5-6 paragraphs, including introduction, purchase details, problem description, attempts to resolve, desired resolution, and conclusion, as per the format:\n  Dear Sir/Madam,\n  I am writing to file a complaint against the shopkeeper who sold me a phone worth ₹18,000, which stopped working after just 3 days. \n  The phone was purchased on [date] from [shop name], located at [shop address]. \n  The phone stopped working on [date], and despite my repeated attempts to contact the shopkeeper, he has refused to replace or refund the phone. \n  I have tried to resolve the issue amicably, but the shopkeeper has been uncooperative. \n  I am requesting that the phone be replaced or refunded, and I also seek compensation for the damages I have suffered due to the shopkeeper's negligence. \n  I hope that this matter will be resolved soon, and I look forward to hearing from you.\",\n  \"steps\": [\n    {\n      \"title\": \"Step 1: File a complaint with the seller\",\n      \"desc\": \"Try to resolve the issue with the seller by filing a complaint and providing proof of purchase and defect\"\n    },\n    {\n      \"title\": \"Step 2: Approach the Consumer Forum\",\n      \"desc\": \"If the seller is uncooperative, approach the District Consumer Disputes Redressal Forum (DCDRF) Mumbai Suburban with a formal complaint\"\n    },\n    {\n      \"title\": \"Step 3: Provide supporting documents\",\n      \"desc\": \"Provide supporting documents such as proof of purchase, warranty card, and any communication with the seller\"\n    }\n  ],\n  \"precedents\": [\n    {\n      \"title\": \"Example: Consumer complaint against a mobile phone company\",\n      \"outcome\": \"Won\",\n      \"desc\": \"The consumer court ordered the company to replace the defective phone and pay compensation to the consumer for the mental agony and distress caused\"\n    }\n  ],\n  \"legalAidCentres\": [\n    {\n      \"name\": \"District Legal Services Authority (DLSA) Mumbai Suburban\",\n      \"type\": \"Gov\",\n      \"address\": \"Near 400059, Mumbai Suburban Court Complex, Borivali\",\n      \"contact\": \"022-28911666\"\n    },\n    {\n      \"name\": \"State Legal Services Authority (SLSA) Maharashtra\",\n      \"type\": \"Gov\",\n      \"address\": \"High Court Building, Fort, Mumbai - 400032\",\n      \"contact\": \"022-22673535\"\n    }\n  ]\n}\n```"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "queue_time": 0.048628346,
+    "prompt_tokens": 333,
+    "prompt_time": 0.016269223,
+    "completion_tokens": 696,
+    "completion_time": 1.9892967430000001,
+    "total_tokens": 1029,
+    "total_time": 2.005565966
+  },
+  "usage_breakdown": null,
+  "system_fingerprint": "fp_dae98b5ecb",
+  "x_groq": {
+    "id": "req_01kmtw53a7f5g9g3dbxm5rxwzy",
+    "seed": 619880997
+  },
+  "service_tier": "on_demand"
+}
