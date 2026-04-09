@@ -1,10 +1,7 @@
 # JusticeAI — Legal Co-Pilot for Every Indian ⚖️
 
-<<<<<<< HEAD
 **🌟 Hackathon Live Demo: [https://justice-ai-pi.vercel.app](https://justice-ai-pi.vercel.app)**
 
-=======
->>>>>>> a544b5e (Initial commit of JusticeAI)
 JusticeAI is an intelligent, multilingual, and highly accessible web application designed to bridge the legal gap in India. It empowers citizens by converting their everyday problems (stated via text, voice, or images) into formal, actionable legal complaints and RTI applications.
 
 ## 🚀 Key Features
@@ -41,11 +38,11 @@ JusticeAI is an intelligent, multilingual, and highly accessible web application
 
 ## 📂 File Structure Overview
 
-*   **`/index.html`** - The core Single Page Application containing the analysis tool, RTI generator, Case History, and Profile settings.
+*   **`/public/index.html`** - The core Single Page Application containing the analysis tool, RTI generator, Case History, and Profile settings.
 *   **`/api/index.js`** - The Express backend containing the `/analyze` and `/chat` endpoints communicating securely with the Groq AI API.
-*   **`/login.html` & `/signup.html`** - Dedicated auth screens connected to Firebase Authentication.
-*   **`/sw.js` & `/manifest.json`** - Progressive Web App configuration logic.
-*   **`/knowledge_base.json`** - Static, verified legal data provided to the AI for enhanced accuracy.
+*   **`/public/login.html` & `/public/signup.html`** - Dedicated auth screens connected to Firebase Authentication.
+*   **`/public/sw.js` & `/public/manifest.json`** - Progressive Web App configuration logic.
+*   **`/data/knowledge_base.json`** - Static, verified legal data provided to the AI for enhanced accuracy.
 *   **`vercel.json`** - Defines routing rules directing client traffic to the serverless backend.
 
 ## 🌐 Deployment
