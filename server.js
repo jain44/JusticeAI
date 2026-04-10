@@ -33,14 +33,24 @@ try {
 }
 
 function getCuratedPrecedents(category) {
-  const cat = category || "General";
-  // Try exact match, then partial match, then fallback to General
-  const pool = precedentsDB[cat] || precedentsDB["General"] || [];
-  // Always include 1-2 from General pool for variety if category pool is small
-  const general = precedentsDB["General"] || [];
-  const combined = cat !== "General" ? [...pool, ...general] : pool;
-  // Shuffle and return top 3
-  return combined.sort(() => 0.5 - Math.random()).slice(0, 3).map(p => ({
+  let combined = [];
+  if (category && category !== "General" && precedentsDB[category]) {
+    combined = [...precedentsDB[category], ...(precedentsDB["General"] || [])];
+  } else {
+    // If general or no category, pool ALL precedents so they aren't stuck with the same 2 General cases
+    for (const cat in precedentsDB) {
+      combined.push(...precedentsDB[cat]);
+    }
+  }
+
+  // Deduplicate by title, then shuffle
+  const seen = new Set();
+  const unique = combined.filter(p => {
+    if (seen.has(p.title)) return false;
+    seen.add(p.title);
+    return true;
+  });
+  return unique.sort(() => 0.5 - Math.random()).slice(0, 3).map(p => ({
     title: p.title,
     outcome: p.outcome,
     desc: `${p.authority} — ${p.desc} (${p.amount}, resolved in ${p.days} days)`
@@ -87,7 +97,9 @@ app.post("/analyze", async (req, res) => {
       prompt = `Draft a complete, ready-to-submit formal RTI application under the Right to Information Act, 2005.\n\n${hasProfile ? `APPLICANT DETAILS:\nName: ${name}\nAddress: ${address}${pin ? ' - ' + pin : ''}\nPhone: ${phone}\nDate: ${today}` : `(No profile provided — use generic placeholders.)`}\n\nINFORMATION REQUESTED:\n${problem}\n\nFORMAT:\n- Address To PIO\n- Clear Subject line\n- Mention Section 6(1)\n- At least 3 paragraphs\n- Close with signature.\n\nReturn ONLY the letter text.`;
     } else {
       const categoryKnowledge = (category && knowledgeBase[category]) ? knowledgeBase[category].join("\\n- ") : "";
-      prompt = `Analyse the user's problem and return ONLY JSON:\n{\n  "authority": "authority", "law": "law", "urgency": "Low/Med/High", "timeline": "est",\n  "rights": ["r1", "r2", "r3"], "strength": { "score": "Weak/Moderate/Strong", "reason": "1 paragraph explanation", "tips": ["tip1", "tip2"] }, "contact": { "designation": "desig", "department": "dept", "email_or_link": "N/A" },\n  "letter": "A highly detailed, formal legal complaint letter. Include To/From placeholders, a clear Subject line, and at least 3 distinct paragraphs separated by \\n\\n.", "steps": [{"title": "s1", "desc": "d1"}], "precedents": [{"title": "t1", "outcome": "Won", "desc": "s1"}],\n  "legalAidCentres": [{"name": "DLSA", "type": "Gov", "address": "near ${userCity}", "contact": "N/A"}]\n}\nProblem: ${problem}\nLanguage: ${lang}\nCategory: ${category}\nLocation: ${userCity}`;
+      const langNames = { en: 'English', hi: 'Hindi', mr: 'Marathi' };
+      const langName = langNames[lang] || 'English';
+      prompt = `Analyse the user's problem and return ONLY JSON:\n{\n  "authority": "authority", "law": "law", "urgency": "Low/Med/High", "timeline": "est",\n  "rights": ["r1", "r2", "r3"],\n  "strength": { "score": "Weak/Moderate/Strong", "reason": "1 paragraph explanation", "tips": ["tip1", "tip2"] },\n  "contact": { "designation": "desig", "department": "dept", "email_or_link": "N/A" },\n  "letter": "IMPORTANT: Write this entire complaint letter in ${langName}. It must be a highly detailed, formal legal complaint letter with To/From placeholders, a clear Subject line, and at least 3 distinct paragraphs separated by \\n\\n. All text must be in ${langName}.",\n  "steps": [{"title": "s1", "desc": "d1"}],\n  "precedents": [{"title": "t1", "outcome": "Won", "desc": "s1"}],\n  "legalAidCentres": [{"name": "DLSA", "type": "Gov", "address": "near ${userCity}", "contact": "N/A"}]\n}\nProblem: ${problem}\nLanguage: ${langName} (ALL text in the letter field MUST be in ${langName})\nCategory: ${category}\nLocation: ${userCity}`;
     }
     const modelToUse = imageBase64 ? "llama-3.2-90b-vision-preview" : "llama-3.3-70b-versatile";
     const bodyArgs = { model: modelToUse, messages: [{ role: "user", content: imageBase64 ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: imageBase64 } }] : prompt }], temperature: 0.2, max_tokens: 4096 };
@@ -98,8 +110,31 @@ app.post("/analyze", async (req, res) => {
     const text = data.choices?.[0]?.message?.content || "";
     if (category === "RTI") return res.json({ letter: text });
     const parsed = JSON.parse(text);
-    // Override AI-hallucinated precedents with curated real ones
-    parsed.precedents = getCuratedPrecedents(category);
+    
+    // Leverage the AI's context-aware precedents (highly relevant to the actual problem string)
+    let aiPrecedents = Array.isArray(parsed.precedents) ? parsed.precedents : [];
+    
+    // Clean up AI precedents format
+    aiPrecedents = aiPrecedents.map(p => ({
+      title: p.title || "Similar Case Precedent",
+      outcome: p.outcome || "Won",
+      desc: p.desc || "Case ruled in favor of the applicant."
+    }));
+
+    // Backfill with curated precedents up to 3 cases
+    const curated = getCuratedPrecedents(category);
+    const finalPrecedents = [...aiPrecedents];
+    const seenTitles = new Set(finalPrecedents.map(p => p.title.toLowerCase()));
+
+    for (const cp of curated) {
+      if (finalPrecedents.length >= 3) break;
+      if (!seenTitles.has(cp.title.toLowerCase())) {
+        finalPrecedents.push(cp);
+        seenTitles.add(cp.title.toLowerCase());
+      }
+    }
+
+    parsed.precedents = finalPrecedents.slice(0, 3);
     return res.json(parsed);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
