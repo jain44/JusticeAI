@@ -97,7 +97,7 @@ app.post("/analyze", async (req, res) => {
       prompt = `Analyse the user's problem and return ONLY JSON:\n{\n  "authority": "authority", "law": "law", "urgency": "Low/Med/High", "timeline": "est",\n  "rights": ["r1", "r2", "r3"],\n  "strength": { "score": "Weak/Moderate/Strong", "reason": "1 paragraph explanation", "tips": ["tip1", "tip2"] },\n  "contact": { "designation": "desig", "department": "dept", "email_or_link": "N/A" },\n  "letter": "IMPORTANT: Write this entire complaint letter in ${langName}. It must be a highly detailed, formal legal complaint letter with To/From placeholders, a clear Subject line, and at least 3 distinct paragraphs separated by \\n\\n. All text must be in ${langName}.",\n  "steps": [{"title": "s1", "desc": "d1"}],\n  "precedents": [{"title": "t1", "outcome": "Won", "desc": "s1"}],\n  "legalAidCentres": [{"name": "DLSA", "type": "Gov", "address": "near ${userCity}", "contact": "N/A"}]\n}\nProblem: ${problem}\nLanguage: ${langName} (ALL text in the letter field MUST be in ${langName})\nCategory: ${category}\nLocation: ${userCity}`;
     }
 
-    const modelToUse = imageBase64 ? "llama-3.2-90b-vision-preview" : "llama-3.3-70b-versatile";
+    const modelToUse = imageBase64 ? "llama-3.2-11b-vision-preview" : "llama-3.3-70b-versatile";
     const bodyArgs = {
       model: modelToUse,
       messages: [{ role: "user", content: imageBase64 ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: imageBase64 } }] : prompt }],
