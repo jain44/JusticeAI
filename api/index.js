@@ -94,7 +94,16 @@ app.post("/analyze", async (req, res) => {
     } else {
       const langNames = { en: 'English', hi: 'Hindi', mr: 'Marathi' };
       const langName = langNames[lang] || 'English';
-      prompt = `Analyse the user's problem and return ONLY JSON:\n{\n  "authority": "authority", "law": "law", "urgency": "Low/Med/High", "timeline": "est",\n  "rights": ["r1", "r2", "r3"],\n  "strength": { "score": "Weak/Moderate/Strong", "reason": "1 paragraph explanation", "tips": ["tip1", "tip2"] },\n  "contact": { "designation": "desig", "department": "dept", "email_or_link": "N/A" },\n  "letter": "IMPORTANT: Write this entire complaint letter in ${langName}. It must be a highly detailed, formal legal complaint letter with To/From placeholders, a clear Subject line, and at least 3 distinct paragraphs separated by \\n\\n. All text must be in ${langName}.",\n  "steps": [{"title": "s1", "desc": "d1"}],\n  "precedents": [{"title": "t1", "outcome": "Won", "desc": "s1"}],\n  "legalAidCentres": [{"name": "DLSA", "type": "Gov", "address": "near ${userCity}", "contact": "N/A"}]\n}\nProblem: ${problem}\nLanguage: ${langName} (ALL text in the letter field MUST be in ${langName})\nCategory: ${category}\nLocation: ${userCity}`;
+
+      // Inject curated Indian law knowledge for the category into the prompt
+      const categoryKnowledge = (category && knowledgeBase[category])
+        ? knowledgeBase[category].join("\n- ")
+        : "";
+      const knowledgeSection = categoryKnowledge
+        ? `\n\nRELEVANT INDIAN LAWS FOR THIS CATEGORY (use these to identify the exact applicable law and cite them precisely in the letter):\n- ${categoryKnowledge}\n`
+        : "";
+
+      prompt = `You are JusticeAI, an expert Indian legal assistant. Analyse the user's problem and return ONLY valid JSON.${knowledgeSection}\n{\n  "authority": "authority", "law": "law", "urgency": "Low/Med/High", "timeline": "est",\n  "rights": ["r1", "r2", "r3"],\n  "strength": { "score": "Weak/Moderate/Strong", "reason": "1 paragraph explanation", "tips": ["tip1", "tip2"] },\n  "contact": { "designation": "desig", "department": "dept", "email_or_link": "N/A" },\n  "letter": "IMPORTANT: Write this entire complaint letter in ${langName}. It must be a highly detailed, formal legal complaint letter with To/From placeholders, a clear Subject line, cite the specific Indian law sections, and at least 3 distinct paragraphs separated by \\n\\n. All text must be in ${langName}.",\n  "steps": [{"title": "s1", "desc": "d1"}],\n  "precedents": [{"title": "t1", "outcome": "Won", "desc": "s1"}],\n  "legalAidCentres": [{"name": "DLSA", "type": "Gov", "address": "near ${userCity}", "contact": "N/A"}]\n}\nProblem: ${problem}\nLanguage: ${langName} (ALL text in the letter field MUST be in ${langName})\nCategory: ${category}\nLocation: ${userCity}`;
     }
 
     const modelToUse = imageBase64 ? "llama-3.2-11b-vision-preview" : "llama-3.3-70b-versatile";
